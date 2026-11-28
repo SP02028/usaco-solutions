@@ -1,0 +1,73 @@
+import java.io.*;
+import java.util.StringTokenizer;
+
+public class ForestQueries {
+	static int N;
+	static int Q;
+	static int[][] pfx;
+	static int[][] arr;
+	public static void main(String[] args) {
+		Kattio io = new Kattio();
+
+		N = io.nextInt();
+		Q = io.nextInt();
+
+		pfx = new int[N + 1][N + 1];
+		arr = new int[N + 1][N + 1];
+    
+//initialize the array we will take the prefix sum of
+		for (int i = 0; i < N; i++) {
+			String line = io.next();
+			for (int j = 0; j < N; j++) {
+				 arr[i + 1][j + 1] = j; 
+			}
+		}
+
+		for (int i = 1; i < N + 1; i++) {
+			for (int j = 1; j < N + 1; j++) {
+				pfx[i][j] =
+				    arr[i][j] + pfx[i - 1][j] + pfx[i][j - 1] - pfx[i - 1][j - 1];
+			}
+		}
+
+		for (int i = 0; i < Q; i++) { //Q range queries
+			int fromRow = io.nextInt();
+			int fromCol = io.nextInt();
+			int toRow = io.nextInt();
+			int toCol = io.nextInt();
+			io.println(pfx[toRow][toCol] - pfx[fromRow - 1][toCol] -
+			           pfx[toRow][fromCol - 1] + pfx[fromRow - 1][fromCol - 1]); //O(1) Range Query for prefix sum.
+		}
+		io.close();
+	}
+//Fast input/output
+	//BeginCodeSnip{Kattio}
+	static class Kattio extends PrintWriter {
+		private BufferedReader r;
+		private StringTokenizer st;
+		// standard input
+		public Kattio() { this(System.in, System.out); }
+		public Kattio(InputStream i, OutputStream o) {
+			super(o);
+			r = new BufferedReader(new InputStreamReader(i));
+		}
+		// USACO-style file input
+		public Kattio(String problemName) throws IOException {
+			super(problemName + ".out");
+			r = new BufferedReader(new FileReader(problemName + ".in"));
+		}
+		// returns null if no more input
+		public String next() {
+			try {
+				while (st == null || !st.hasMoreTokens())
+					st = new StringTokenizer(r.readLine());
+				return st.nextToken();
+			} catch (Exception e) { }
+			return null;
+		}
+		public int nextInt() { return Integer.parseInt(next()); }
+		public double nextDouble() { return Double.parseDouble(next()); }
+		public long nextLong() { return Long.parseLong(next()); }
+	}
+	//EndCodeSnip
+}
