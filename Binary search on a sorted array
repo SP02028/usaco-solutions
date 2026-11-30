@@ -1,0 +1,12 @@
+public static int binarySearch(int[] a, int target) {
+    int lo = 0, hi = a.length - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] == target) return mid;
+        if (a[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}
+// Equivalently, in Java you can use the built in methods Arrays.binarySearch for arrays, or Collections.binarySearch for ArrayLists. 
+//The only difference is that if an element is not found, they return -(insertion point)-1, instead of -1.
