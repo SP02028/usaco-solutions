@@ -1,0 +1,96 @@
+import java.util.*;
+import java.io.*;
+
+record Point(long x, long y){}
+
+public class Main {
+    public static void main(String[] args) {
+        Kattio io = new Kattio();
+        int N = io.nextInt();
+        int targetx = io.nextInt();
+        int targety = io.nextInt();
+        long[] ways = new long[N];
+        
+        int[][] coordinates = new int[N][2];
+        for(int i = 0; i < N; i++){
+            coordinates[i][0] = io.nextInt();
+            coordinates[i][1] = io.nextInt();
+        }
+        
+        HashMap<Point, long[]> pos1 = new HashMap<>();
+        int width = N / 2;
+        long totalMasks = 1L << width; 
+        
+        for (int mask = 0; mask < totalMasks; mask++) {
+            long x = 0;
+            long y = 0;
+            int instructions = 0;
+            for (int i = 0; i < width; i++) {
+                if (((mask >> (width - 1 - i)) & 1) == 1) {
+                    x += coordinates[i][0];
+                    y += coordinates[i][1];
+                    instructions++;
+                } 
+            }
+            Point p = new Point(x, y);
+            long[] arr = pos1.computeIfAbsent(p, a -> new long[width + 1]); 
+            arr[instructions]++;
+        }
+
+        int secondSize = N - width;
+        for(int m = 0; m < (1 << secondSize); m++){
+            long x = targetx;
+            long y = targety;
+            int instructions = 0;
+            for (int i = 0; i < secondSize; i++) {
+                if (((m >> i) & 1) == 1) {
+                    x -= coordinates[i + width][0]; 
+                    y -= coordinates[i + width][1];
+                    instructions++;
+                } 
+            }
+            Point p = new Point(x, y);
+            if(pos1.containsKey(p)){
+                long[] posin = pos1.get(p);
+                for(int ele = 0; ele < posin.length; ele++){
+                    if(posin[ele] > 0){
+                        int totalInst = ele + instructions - 1;
+                        if(totalInst >= 0 && totalInst < N){
+                            ways[totalInst] += (int)posin[ele];
+                        }
+                    }
+                }
+            }
+        }
+        
+        for(int i = 0; i < N; i++){
+            io.println(ways[i]);
+        }
+        io.close();
+    }
+    
+    static class Kattio extends PrintWriter {
+		private BufferedReader r;
+		private StringTokenizer st;
+		public Kattio() { this(System.in, System.out); }
+		public Kattio(InputStream i, OutputStream o) {
+			super(o);
+			r = new BufferedReader(new InputStreamReader(i));
+		}
+		public Kattio(String problemName) throws IOException {
+			super(problemName + ".out");
+			r = new BufferedReader(new FileReader(problemName + ".in"));
+		}
+		public String next() {
+			try {
+				while (st == null || !st.hasMoreTokens())
+					st = new StringTokenizer(r.readLine());
+				return st.nextToken();
+			} catch (Exception e) { }
+			return null;
+		}
+		public int nextInt() { return Integer.parseInt(next()); }
+		public double nextDouble() { return Double.parseDouble(next()); }
+		public long nextLong() { return Long.parseLong(next()); }
+	}
+}
