@@ -1,0 +1,22 @@
+import java.util.function.Predicate;
+
+public class BinarySearch {
+	public static void main(String[] args) {
+		System.out.println(firstTrue(2, 10, (x) -> true));         // outputs 2
+		System.out.println(firstTrue(2, 10, (x) -> x * x >= 30));  // outputs 6
+		System.out.println(firstTrue(2, 10, (x) -> false));        // outputs 11
+	}
+
+	public static int firstTrue(int lo, int hi, Predicate<Integer> f) {
+		hi++;
+		while (lo < hi) {
+			int mid = lo + (hi - lo) / 2;
+			if (f.test(mid)) {
+				hi = mid;
+			} else {
+				lo = mid + 1;
+			}
+		}
+		return lo;
+	}
+}
