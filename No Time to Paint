@@ -1,0 +1,83 @@
+import java.util.*;
+import java.io.*;
+public class Main {
+    public static void main(String[] args) {
+        Kattio io = new Kattio();
+        int N= io.nextInt();
+        int Q = io.nextInt();
+        String str = io.next();
+        //precalculate strokes needed for prefix and suffixes
+        Stack<Integer> active = new Stack<>();
+        //Every time we see a higher color than one at top of stack, push to stack
+        //# pushes= # strokes for each prefix
+        int[] prefix = new int[N+1];
+        int[] suffix = new int[N+1];
+        int push =0;
+        for(int i=0;i<N;i++){
+            
+            while(!active.isEmpty() && active.peek() > str.charAt(i)-'A') active.pop();
+            if(active.isEmpty() || str.charAt(i)-'A'!=active.peek()){
+                push++;
+                active.push(str.charAt(i)-'A');
+            }
+            prefix[i+1]=push;
+        }
+        
+        //now do the same but in reverse.
+        Stack<Integer> active2 = new Stack<Integer>();
+        push=0;
+         for(int i=N-1;i>=0;i--){
+             while(!active2.isEmpty() && active2.peek() > str.charAt(i)-'A') active2.pop();
+            if(active2.isEmpty() || str.charAt(i)-'A'!=active2.peek()){
+                push++;
+                active2.push(str.charAt(i)-'A');
+            }
+            suffix[i] = push;
+        }
+       
+        for(int i=0;i<Q;i++){
+            int a=io.nextInt();
+            int b = io.nextInt();
+            io.println(prefix[a-1]+suffix[b]);
+        }
+        io.close();
+    }
+     static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+
+        public Kattio() {
+            this(System.in, System.out);
+        }
+
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            this.r = new BufferedReader(new InputStreamReader(i));
+        }
+
+        public String next() {
+            try {
+                while(this.st == null || !this.st.hasMoreTokens()) {
+                    String line = this.r.readLine();
+                    if (line == null) {
+                        return null;
+                    }
+
+                    this.st = new StringTokenizer(line);
+                }
+
+                return this.st.nextToken();
+            } catch (Exception var2) {
+                return null;
+            }
+        }
+
+        public int nextInt() {
+            return Integer.parseInt(this.next());
+        }
+
+        public long nextLong() {
+            return Long.parseLong(this.next());
+        }
+    }
+}
