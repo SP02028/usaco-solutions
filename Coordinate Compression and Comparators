@@ -1,0 +1,8 @@
+int[] s = a.clone(); Arrays.sort(s);
+int m = 0
+for (int x : s)
+if (m == 0 || s[m-1] != x) s[m++] = x;
+int rank = Arrays.binarySearch(s, 0, m, a[i]);
+Arrays.sort(pts, (p, q) -> p[1] != q [1]
+? Integer.compare(p[1], q[1])
+: Integer.compare (p[0], q[0]));
