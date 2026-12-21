@@ -1,0 +1,98 @@
+import java.io.*;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.StringTokenizer;
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) {
+        Kattio kattio = new Kattio() ;
+        int[] dc = {1, 1, 0, -1, -1, 0};
+        int[] dr = {1, -1, -2, -1, +1, +2};
+        int K=kattio.nextInt();
+        int H = kattio.nextInt();
+        int L =kattio.nextInt();
+        int num=1;
+        int[][] grid = new int[4*K-3][2*K-1];
+        boolean[][] visited = new boolean[4*K-3][2*K-1];
+        int[] cols = new int[3*K*(K-1)+2];
+        int[] row = new int[3*K*(K-1)+2];
+        for (int i = 0; i < 2*K-1; i++) {
+            int h = 2*K - 1 - Math.abs(i-(K-1));
+            int y0 = Math.abs(i -(K-1));
+            for (int j = 0; j < h; j++) {
+                int y = y0 + 2*j;
+                grid[y][i] =num;
+                cols[num]=i;
+                row[num] = y;
+                num++;
+            }
+        }
+    //grid populated
+        Queue<int[]> queue = new LinkedList<>();
+        queue.add(new int[] {row[H], cols[H],0}); //r, c, dist
+        visited[row[H]][cols[H]]=true;
+        TreeSet<Integer> valid=  new TreeSet<>();
+        while(!queue.isEmpty()){
+            int[] curr = queue.poll();
+            visited[curr[0]][curr[1]]=true;
+            if(curr[2]==L){
+                valid.add(grid[curr[0]][curr[1]]);
+            }
+            for (int i = 0; i < 6; i++) {
+                int nr = curr[0]+dr[i];
+                int nc = curr[1] + dc[i];
+                if( nr < 4*K-3 && nr>= 0 && nc <2*K-1 && nc>=0 && grid[nr][nc]!=0 && !visited[nr][nc] ){
+                    visited[nr][nc] = true;
+                    queue.add(new int[] {nr, nc, curr[2]+1 });
+                }
+            }
+
+        }
+        kattio.println(valid.size());
+        for (int i :valid) {
+            kattio.println(i);
+        }
+        kattio.close();
+    }
+    static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+
+        public Kattio() {
+            this(System.in, System.out);
+        }
+
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            r = new BufferedReader(new InputStreamReader(i));
+        }
+
+        public Kattio(String problemName) throws IOException {
+            super(problemName + ".out");
+            r = new BufferedReader(new FileReader(problemName + ".in"));
+        }
+
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens())
+                    st = new StringTokenizer(r.readLine());
+                return st.nextToken();
+            } catch (Exception e) {
+            }
+            return null;
+        }
+
+        public int nextInt() {
+            return Integer.parseInt(next());
+        }
+
+        public double nextDouble() {
+            return Double.parseDouble(next());
+        }
+
+        public long nextLong() {
+            return Long.parseLong(next());
+        }
+    }
+}
