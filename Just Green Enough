@@ -1,0 +1,116 @@
+import java.io.*;
+import java.util.StringTokenizer;
+public class SxC {
+    public static void main(String[] args) {
+        Kattio kattio = new Kattio();
+        int N =kattio.nextInt();
+        int[][] grid= new int[N+1][N+1];
+        int[][] geq = new int[N+1][N+1];
+        int[][] g=new int[N+1][N+1];
+        for (int i = 1; i <= N; i++) {
+            for (int j = 1; j <= N; j++) {
+                grid[i][j] = kattio.nextInt();
+                if(grid[i][j] >=100){
+                    geq[i][j]=1;
+                    if(grid[i][j]>100){
+                        g[i][j]=1;
+                    }else{
+                        g[i][j]=0;
+                    }
+                }
+                else{
+                    g[i][j] =0;
+                    geq[i][j]=0;
+                }
+
+            }
+        }
+        //geq100-g100=100
+        //?????
+        //for geq 100 we could have all geq 100 be 1 and all l100 be -1
+        //for g100 we could have all g100 be 1 and all leq100 be -1
+        //if the sum is positive that means the subgrid is valid
+        //else, it isnt
+        for (int i = 1; i <=N ; i++) {
+            g[0][i] += g[0][i-1];
+            g[i][0]+=g[i-1][0];
+            geq[0][i] += geq[0][i-1];
+            geq[i][0]+=geq[i-1][0];
+        }
+        for (int i = 1; i <=N ; i++) {
+            for (int j = 1; j <=N ; j++) {
+                g[i][j] += g[i-1][j] + g[i][j-1]-g[i-1][j-1];
+                geq[i][j] += geq[i-1][j] + geq[i][j-1]-geq[i-1][j-1];
+            }
+        }
+        long ge100 = 0;
+        long g100=0;
+        //need to make this not o(n^4)...
+        for (int i = 1; i <= N; i++) {
+            for (int j = i; j <= N; j++) {
+                long c = 0;
+                long c2 = 0;
+                for (int k = 1; k <= N; k++) {
+                    if(g[j][k] - g[i-1][k] - g[j][k-1]+g[i-1][k-1]==(j-i+1)){ //column sum = j-i+1
+                        c++;
+                        g100 += c;
+                    }else{
+
+                        c=0;
+                    }
+                    if(geq[j][k] - geq[i-1][k] - geq[j][k-1]+geq[i-1][k-1]==(j-i+1)){ //column sum = j-i+1
+                        c2++;
+                        ge100 += c2;
+                    }
+                    else{
+
+                        c2=0;
+                    }
+                }
+            }
+        }
+        kattio.println(ge100-g100);
+        kattio.close();
+    }
+
+    static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+
+        public Kattio() {
+            this(System.in, System.out);
+        }
+
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            r = new BufferedReader(new InputStreamReader(i));
+        }
+
+        public Kattio(String problemName) throws IOException {
+            super(problemName + ".out");
+            r = new BufferedReader(new FileReader(problemName + ".in"));
+        }
+
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens())
+                    st = new StringTokenizer(r.readLine());
+                return st.nextToken();
+            } catch (Exception e) {
+            }
+            return null;
+        }
+
+        public int nextInt() {
+            return Integer.parseInt(next());
+        }
+
+        public double nextDouble() {
+            return Double.parseDouble(next());
+        }
+
+        public long nextLong() {
+            return Long.parseLong(next());
+        }
+    }
+}
