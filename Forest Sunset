@@ -1,0 +1,75 @@
+import java.io.*;
+import java.util.Arrays;
+import java.util.StringTokenizer;
+import java.util.TreeMap;
+
+public class FS {
+    public static void main(String[] args) {
+        Kattio kattio = new Kattio();
+        int N =kattio.nextInt();
+        long[][] events=  new long[2*N][3];
+        TreeMap<Long, Long> intervals = new TreeMap<>();
+        for (int i = 0; i < N; i++) {
+            long a = kattio.nextLong();
+            long b = kattio.nextLong();
+            long h = kattio.nextLong();
+            events[2*i] = new long[] {a,1,h};
+            events[2*i+1] = new long[] {b, -1, h};
+        }
+        Arrays.sort(events, (a,b)-> Long.compare(a[0], b[0]));
+        long total =0L;
+        long prev =0;
+        for (int i = 0; i < 2*N; i++) {
+            long[] event = events[i];
+            long tallest;
+           if(intervals.isEmpty()){
+                tallest =0L;
+           }
+           else  {
+                tallest = intervals.lastKey();
+           }
+            long x = event[0];
+            total += tallest *(x-prev);
+            if(event[1]==1) {
+                if (intervals.containsKey(event[2])) {
+                    intervals.compute(event[2], (k, val) -> val + 1);
+                } else {
+                    intervals.put(event[2], 1L);
+                }
+            }
+            else{
+                if(intervals.get(event[2])==1) intervals.remove(event[2]);
+                else{
+                    intervals.compute(event[2], (k, val) -> val - 1);
+                }
+            }
+            prev=event[0];
+        }
+kattio.println(total);
+        kattio.close();
+    }
+    static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+        public Kattio() { this(System.in, System.out); }
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            r = new BufferedReader(new InputStreamReader(i));
+        }
+        public Kattio(String problemName) throws IOException {
+            super(problemName + ".out");
+            r = new BufferedReader(new FileReader(problemName + ".in"));
+        }
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens())
+                    st = new StringTokenizer(r.readLine());
+                return st.nextToken();
+            } catch (Exception e) { }
+            return null;
+        }
+        public int nextInt() { return Integer.parseInt(next()); }
+        public double nextDouble() { return Double.parseDouble(next()); }
+        public long nextLong() { return Long.parseLong(next()); }
+    }
+}
