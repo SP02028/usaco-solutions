@@ -1,0 +1,101 @@
+import java.io.*;
+import java.util.*;
+
+public class FP {
+    public static void main(String[] args) {
+        Kattio kattio = new Kattio();
+        int N =kattio.nextInt();
+
+        long[][] input = new long[N][2];
+        for (int i = 0; i < N; i++) {
+            input[i][0] = kattio.nextLong();
+            input[i][1] = kattio.next().equals("W") ? 1 : 0;
+        }
+        Arrays.sort(input, (a, b) -> Long.compare(a[0], b[0]));
+
+        int[] cows = new int[N+1]; //store the raw dist
+        int[] wcows = new int[N+1];
+        Map< Integer, Long> dists = new HashMap<>(); //map the array pos to the actual dist.
+        for (int i = 1; i <= N; i++) {
+            dists.put(i, input[i-1][0]);
+            if(input[i-1][1] == 1) {
+                cows[i] = 1;
+                wcows[i] = 1;
+            }else cows[i] = -1;
+        }
+        //now prefix sum both??
+        for (int i = 1; i <= N; i++) {
+            cows[i] +=cows[i-1];
+            wcows[i] +=wcows[i-1];
+        }
+        //now find all the indices of same parity and store in a list
+        ArrayList<Integer> evens = new ArrayList<>();
+        ArrayList<Integer> odds = new ArrayList<>();
+        for(int i=0;i<=N;i++){
+            if(cows[i]%2==0) evens.add(i);
+            else odds.add(i);
+        }
+
+        long maxeven =0;
+        int[] minE = new int[evens.size()];          // smallest prefix value among evens[0..k]
+        for (int k = 0; k < evens.size(); k++)
+            minE[k] = (k == 0) ? cows[evens.get(0)] : Math.min(minE[k-1], cows[evens.get(k)]);
+        for (int j = 0; j < evens.size(); j++) {
+            int reven = evens.get(j);
+            int lo = 0, hi = j;                      // find first k < j with minE[k] <= cows[reven]
+            while (lo < hi) {
+                int mid = (lo + hi) / 2;
+                if (minE[mid] <= cows[reven]) hi = mid;
+                else lo = mid + 1;
+            }
+            if (lo < j) {
+                int l = evens.get(lo);
+                maxeven = Math.max(maxeven, dists.get(reven) - dists.get(l+1));
+            }
+        }
+
+        long maxodd =0;
+        int[] minO = new int[odds.size()];
+        for (int k = 0; k < odds.size(); k++)
+            minO[k] = (k == 0) ? cows[odds.get(0)] : Math.min(minO[k-1], cows[odds.get(k)]);
+        for (int j = 0; j < odds.size(); j++) {
+            int rodd = odds.get(j);
+            int lo = 0, hi = j;
+            while (lo < hi) {
+                int mid = (lo + hi) / 2;
+                if (minO[mid] <= cows[rodd]) hi = mid;
+                else lo = mid + 1;
+            }
+            if (lo < j) {
+                int l = odds.get(lo);
+                maxodd = Math.max(maxodd, dists.get(rodd) - dists.get(l+1));
+            }
+        }
+        kattio.println(Math.max(maxodd, maxeven));
+        kattio.close();
+    }
+    static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+        public Kattio() { this(System.in, System.out); }
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            r = new BufferedReader(new InputStreamReader(i));
+        }
+        public Kattio(String problemName) throws IOException {
+            super(problemName + ".out");
+            r = new BufferedReader(new FileReader(problemName + ".in"));
+        }
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens())
+                    st = new StringTokenizer(r.readLine());
+                return st.nextToken();
+            } catch (Exception e) { }
+            return null;
+        }
+        public int nextInt() { return Integer.parseInt(next()); }
+        public double nextDouble() { return Double.parseDouble(next()); }
+        public long nextLong() { return Long.parseLong(next()); }
+    }
+}
