@@ -1,0 +1,66 @@
+import java.util.*;
+import java.io.*;
+public class Main {
+    static int[] dist = new int[1<<18];
+    public static void main(String[] args) {
+    Arrays.fill(dist,-1);
+       Kattio io = new Kattio();
+           int C = io.nextInt();
+       int N= io.nextInt();
+   
+       String[] cows = new String[N];
+       int[] masks = new int[N];
+       Queue<Integer> q = new LinkedList<Integer>();
+       for(int i=0;i<N;i++){
+        cows[i] = io.next();
+        for(int j=0;j<C;j++){
+           if (cows[i].charAt(j) == 'H') masks[i] |= (1 << j);
+        }
+           dist[masks[i]] = 0;
+           q.add(masks[i]);
+       }
+       while(!q.isEmpty()){
+        int mask = q.poll();
+        for(int i=0;i<C;i++){
+            int newmask =mask;
+             newmask ^= 1<<i;
+            if(dist[newmask]==-1){
+                dist[newmask]=1+dist[mask];
+                q.add(newmask);
+            }
+            
+        }
+      
+       }
+       int min = Integer.MAX_VALUE;
+      for(int m=0;m<N;m++){
+       io.println(C-dist[masks[m]^((1<<C)-1)]);
+      }
+        io.close();
+    }
+      static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+        public Kattio() { this(System.in, System.out); }
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            r = new BufferedReader(new InputStreamReader(i));
+        }
+        public Kattio(String problemName) throws IOException {
+            super(problemName + ".out");
+            r = new BufferedReader(new FileReader(problemName + ".in"));
+        }
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens())
+                    st = new StringTokenizer(r.readLine());
+                return st.nextToken();
+            } catch (Exception e) { }
+            return null;
+        }
+        public int nextInt() { return Integer.parseInt(next()); }
+        public double nextDouble() { return Double.parseDouble(next()); }
+        public long nextLong() { return Long.parseLong(next()); }
+    }
+}
+ 
