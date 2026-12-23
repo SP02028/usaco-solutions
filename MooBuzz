@@ -1,0 +1,47 @@
+import java.io.*;
+import java.util.StringTokenizer;
+
+public class SC {
+    public static void main(String[] args) {
+        Kattio kattio = new Kattio();
+        long N = kattio.nextLong();
+        long[] A = {1,2,4,7,8,11,13,14};
+        kattio.println(15*((N-1)/8)+A[(int) (N-1)%8]);
+        kattio.close();
+    }
+
+    static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+
+        public Kattio() {
+            this(System.in, System.out);
+        }
+
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            this.r = new BufferedReader(new InputStreamReader(i));
+        }
+
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens()) {
+                    String line = r.readLine();
+                    if (line == null) return null;
+                    st = new StringTokenizer(line);
+                }
+                return st.nextToken();
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        public int nextInt() {
+            return Integer.parseInt(next());
+        }
+
+        public long nextLong() {
+            return Long.parseLong(next());
+        }
+    }
+}
