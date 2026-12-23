@@ -1,0 +1,82 @@
+import java.io.*;
+import java.util.*;
+
+public class AD {
+    public static void main(String[] args) {
+        Kattio kattio = new Kattio();
+        int N = 12;
+        int[] skill = new int[N];
+        for (int i = 0; i < N; i++) {
+            skill[i] = kattio.nextInt();
+        }
+        List<List<Integer>> teams = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            teams.add(new ArrayList<>());
+        }
+        int ans = Integer.MAX_VALUE;
+        for (int i = 0; i < 2 << (2 * N - 3); i++) {
+            teams.get(0).add(skill[0]);
+            for (int j = 0; j < 2 * N - 2; j += 2) {
+                int team = (i >> j) & 3;
+                teams.get(team).add(skill[j / 2 + 1]);
+            }
+            boolean valid = true;
+            for (int j = 0; j < 4; j++) {
+                if (teams.get(j).size() != 3) valid = false;
+            }
+            if (valid) {
+                int[] sums = new int[4];
+                int minsum = Integer.MAX_VALUE;
+                int maxsum = Integer.MIN_VALUE;
+                for (int j = 0; j < 4; j++) {
+                    for (int ele : teams.get(j)) {
+                        sums[j] += ele;
+                    }
+                    minsum = Math.min(sums[j], minsum);
+                    maxsum = Math.max(sums[j], maxsum);
+                }
+                ans = Math.min(maxsum - minsum, ans);
+            }
+            for (int j = 0; j < 4; j++) {
+                teams.get(j).clear();
+            }
+        }
+        kattio.println(ans);
+        kattio.close();
+    }
+
+    static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+
+        public Kattio() {
+            this(System.in, System.out);
+        }
+
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            this.r = new BufferedReader(new InputStreamReader(i));
+        }
+
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens()) {
+                    String line = r.readLine();
+                    if (line == null) return null;
+                    st = new StringTokenizer(line);
+                }
+                return st.nextToken();
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        public int nextInt() {
+            return Integer.parseInt(next());
+        }
+
+        public long nextLong() {
+            return Long.parseLong(next());
+        }
+    }
+}
