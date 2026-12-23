@@ -1,0 +1,143 @@
+import java.io.*;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.StringTokenizer;
+
+public class Main{
+    public static void main(String[] args) {
+        Kattio kattio = new Kattio() ;
+        int N = kattio.nextInt();
+        int M = kattio.nextInt();
+        int[][] grid = new int[N][M];
+        int sr = 0;
+        int sc = 0;
+        int er = 0;
+        int ec = 0;
+        for (int i = 0; i < N; i++) {
+            for (int j = 0; j < M; j++) {
+                grid[i][j] = kattio.nextInt();
+                if(grid[i][j] == 3) {
+                    sr = i;
+                    sc = j;
+                }
+                if(grid[i][j]==4){
+                    er = i;
+                    ec = j;
+                }
+            }
+        }
+        int[] dr =  {-2, -2, -1, -1, 1, 1, 2, 2};
+        int[] dc = {-1, 1, -2, 2, -2, 2, -1, 1};
+
+        int[][] geese = new int[N][M];
+        for (int[] row : geese) Arrays.fill(row, Integer.MAX_VALUE);
+        Deque<int[]> queue = new ArrayDeque<>();
+        geese[sr][sc] = 0;
+        queue.add(new int[] {sr, sc});
+        while(!queue.isEmpty()){
+            int[] curr=  queue.poll();
+            int r = curr[0];
+            int c = curr[1];
+            for (int i = 0; i < 8; i++) {
+                int nr = r+ dr[i];
+                int nc = c+dc[i];
+                if(nr<N && nr>=0 && nc<M && nc>=0 && grid[nr][nc]!=2){
+                    int cost = grid[nr][nc] == 0 ? 1 : 0;
+                    if(geese[r][c] + cost < geese[nr][nc]){
+                        geese[nr][nc] = geese[r][c] + cost;
+                        if(cost == 0) queue.addFirst(new int[] {nr, nc});
+                        else queue.addLast(new int[] {nr, nc});
+                    }
+                }
+            }
+        }
+        int mingeese = geese[er][ec];
+        if(mingeese==Integer.MAX_VALUE){
+            kattio.println(-1);
+            kattio.close();
+            return;
+        }
+        kattio.println(mingeese);
+
+ 
+        int[][] dist = new int[N][M];
+        for (int[] row : dist) Arrays.fill(row, -1);
+        Queue<int[]> queue2 = new LinkedList<>();
+        dist[sr][sc] = 0;
+        queue2.add(new int[] {sr, sc});
+        while(!queue2.isEmpty()){
+            int[] curr=  queue2.poll();
+            int r = curr[0];
+            int c = curr[1];
+            for (int i = 0; i < 8; i++) {
+                int nr = r+ dr[i];
+                int nc = c+dc[i];
+                if(nr<N && nr>=0 && nc<M && nc>=0 && grid[nr][nc]!=2 && dist[nr][nc] == -1){
+                    int cost = grid[nr][nc] == 0 ? 1 : 0;
+                    if(geese[nr][nc] == geese[r][c] + cost){
+                        dist[nr][nc] = dist[r][c] + 1;  
+                        queue2.add(new int[] {nr, nc});
+                    }
+                }
+            }
+        }
+        int mindist = dist[er][ec];
+        kattio.println(mindist);
+
+        
+        long[][] ways = new long[N][M];
+        boolean[][] visited3= new boolean[N][M];
+        Queue<int[]> queue3 = new LinkedList<>();
+        ways[sr][sc] = 1;
+        visited3[sr][sc] = true;
+        queue3.add(new int[] {sr, sc});
+        while(!queue3.isEmpty()){
+            int[] curr=  queue3.poll();
+            int r = curr[0];
+            int c = curr[1];
+            for (int i = 0; i < 8; i++) {
+                int nr = r+ dr[i];
+                int nc = c+dc[i];
+                if(nr<N && nr>=0 && nc<M && nc>=0 && grid[nr][nc]!=2){
+                    int cost = grid[nr][nc] == 0 ? 1 : 0;
+                    if(geese[nr][nc] == geese[r][c] + cost && dist[nr][nc] == dist[r][c] + 1){
+                        ways[nr][nc] += ways[r][c];
+                        if(!visited3[nr][nc]){
+                            visited3[nr][nc] = true;
+                            queue3.add(new int[] {nr, nc});
+                        }
+                    }
+                }
+            }
+        }
+        long nummoves = ways[er][ec];
+        kattio.println(nummoves);
+        kattio.close();
+    }
+    static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+        public Kattio() { this(System.in, System.out); }
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            r = new BufferedReader(new InputStreamReader(i));
+        }
+        public Kattio(String problemName) throws IOException {
+            super(problemName + ".out");
+            r = new BufferedReader(new FileReader(problemName + ".in"));
+        }
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens())
+                    st = new StringTokenizer(r.readLine());
+                return st.nextToken();
+            } catch (Exception e) { }
+            return null;
+        }
+        public int nextInt() { return Integer.parseInt(next()); }
+        public double nextDouble() { return Double.parseDouble(next()); }
+        public long nextLong() { return Long.parseLong(next()); }
+    }}
