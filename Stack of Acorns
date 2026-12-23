@@ -1,0 +1,77 @@
+import java.io.*;
+import java.util.*;
+
+public class SoA {
+    public static void main(String[] args) {
+        Kattio kattio =new Kattio();
+        int N = kattio.nextInt();
+        int size=  2<<(N-1);
+
+
+        int[][] acorns = new int[N][2];
+        for (int i = 0; i < N; i++) {
+            acorns[i][0] = kattio.nextInt();
+            acorns[i][1] = kattio.nextInt();
+        }
+        //sort acorns once before checking subsets
+        Arrays.sort(acorns, Comparator.comparingInt((int[] a) -> a[0]).reversed());
+        //now test the subsets
+        int ans=0;
+        for (int j = 0; j < size; j++){
+            int count = Integer.bitCount(j);
+            if (count <= ans) continue;
+            boolean valid = true;
+            int prevw = Integer.MAX_VALUE;
+            int prevd = Integer.MAX_VALUE;
+            for (int i = 0; i < N; i++) {
+                if ((j & (1 << i)) != 0) {
+                    if(acorns[i][1] >= prevd || acorns[i][0] == prevw){
+                        valid=false;
+                        break;
+                    }
+                    prevw = acorns[i][0];
+                    prevd = acorns[i][1];
+                }
+            }
+            if(valid){
+                ans = count;
+            }
+        }
+        kattio.println(ans);
+        kattio.close();
+    }
+    static class Kattio extends PrintWriter {
+        private BufferedReader r;
+        private StringTokenizer st;
+
+        public Kattio() {
+            this(System.in, System.out);
+        }
+
+        public Kattio(InputStream i, OutputStream o) {
+            super(o);
+            this.r = new BufferedReader(new InputStreamReader(i));
+        }
+
+        public String next() {
+            try {
+                while (st == null || !st.hasMoreTokens()) {
+                    String line = r.readLine();
+                    if (line == null) return null;
+                    st = new StringTokenizer(line);
+                }
+                return st.nextToken();
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        public int nextInt() {
+            return Integer.parseInt(next());
+        }
+
+        public long nextLong() {
+            return Long.parseLong(next());
+        }
+    }
+}
